@@ -44,8 +44,16 @@ From frontend, run npm install, npm test and npm run build.
 
 For non-Docker backend startup, run alembic upgrade head before uvicorn. For an existing pre-migration database, back it up and verify its schema matches revision 0001 before running alembic stamp 0001 followed by alembic upgrade head. Do not stamp a fresh database.
 
-GitHub Actions is configured to run backend tests and the frontend production build. Passing results have not yet been verified.
+GitHub Actions is configured to run backend tests and the frontend production build. CI also runs a Playwright browser journey against Docker Compose and uploads test results and a dashboard screenshot. Passing results have not yet been verified.
 
 ## Next steps
 
-Browser end-to-end tests, deployment with HTTPS and screenshots. The rate limiter is process-local and sees the immediate client address; production requires proxy-aware, shared rate limiting. This MVP is intended for local development, not production exposure.
+Live deployment with HTTPS and verified screenshots. The rate limiter is process-local and sees the immediate client address; production requires proxy-aware, shared rate limiting. This MVP is intended for local development, not production exposure.
+
+## Browser testing
+
+With Docker Compose running at localhost:8080, run npm install, npx playwright install chromium and npm run test:e2e from frontend. Use a disposable database; the browser test creates a demo account and application.
+
+## Deployment checklist
+
+Use a managed PostgreSQL database or persistent volume, independently generated secrets, HTTPS at the reverse proxy, database backups and shared proxy-aware authentication rate limiting. Do not expose the database or backend ports publicly. Run migrations before serving traffic. Review dependency vulnerabilities and CI results before deploying.
