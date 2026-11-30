@@ -1,8 +1,10 @@
 # CareerPilot
 
+[![CI](https://github.com/TsimpoKon/career-pilot/actions/workflows/ci.yml/badge.svg)](https://github.com/TsimpoKon/career-pilot/actions/workflows/ci.yml)
+
 A full-stack job application tracker for organizing a job search in one workspace.
 
-**Status:** MVP implementation; runtime verification pending.
+**Status:** Tested MVP. CI run #40 passed backend, frontend and browser checks. Public deployment pending.
 
 ## Features
 
@@ -44,7 +46,7 @@ From frontend, run npm install, npm test and npm run build.
 
 For non-Docker backend startup, run alembic upgrade head before uvicorn. For an existing pre-migration database, back it up and verify its schema matches revision 0001 before running alembic stamp 0001 followed by alembic upgrade head. Do not stamp a fresh database.
 
-GitHub Actions is configured to run backend tests and the frontend production build. CI also runs a Playwright browser journey against Docker Compose and uploads test results and a dashboard screenshot. Passing results have not yet been verified.
+GitHub Actions is configured to run backend tests and the frontend production build. CI also runs a Playwright browser journey against Docker Compose and uploads test results and a dashboard screenshot. CI run #40 passed the configured pipeline.
 
 ## Next steps
 
