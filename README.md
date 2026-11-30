@@ -10,6 +10,9 @@ A full-stack job application tracker for organizing a job search in one workspac
 - Create, update and delete job applications
 - Status counts, offer rate, search, filters and notes
 - Kanban board with status controls
+- One scheduled interview per application and upcoming interview overview
+- Versioned Alembic migrations
+- In-process authentication rate limiting
 - User-scoped application data
 - Responsive interface
 
@@ -37,10 +40,12 @@ Open http://localhost:8080 and create an account.
 
 From backend, install requirements and run pytest with DATABASE_URL pointing to a disposable SQLite database and APP_SECRET set to a test-only secret. Tests override the database URL with an isolated temporary SQLite database.
 
-From frontend, run npm install and npm run build.
+From frontend, run npm install, npm test and npm run build.
+
+For non-Docker backend startup, run alembic upgrade head before uvicorn. For an existing pre-migration database, back it up and verify its schema matches revision 0001 before running alembic stamp 0001 followed by alembic upgrade head. Do not stamp a fresh database.
 
 GitHub Actions is configured to run backend tests and the frontend production build. Passing results have not yet been verified.
 
 ## Next steps
 
-Database migrations, login rate limiting, interview scheduling, frontend tests, deployment with HTTPS and screenshots. This MVP is intended for local development, not production exposure.
+Browser end-to-end tests, deployment with HTTPS and screenshots. The rate limiter is process-local and sees the immediate client address; production requires proxy-aware, shared rate limiting. This MVP is intended for local development, not production exposure.
