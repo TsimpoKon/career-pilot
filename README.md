@@ -6,6 +6,12 @@ A full-stack job application tracker for organizing a job search in one workspac
 
 **Status:** Tested MVP. CI run #40 passed backend, frontend and browser checks. Public deployment pending.
 
+## Application preview
+
+![CareerPilot dashboard](dashboard.png)
+
+Actual dashboard captured during the successful Playwright browser test.
+
 ## Features
 
 - Registration and sign-in
