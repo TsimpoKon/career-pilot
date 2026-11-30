@@ -1,6 +1,6 @@
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import Literal
-from pydantic import BaseModel, Field, ConfigDict, AwareDatetime
+from pydantic import BaseModel, Field, ConfigDict, AwareDatetime, field_validator
 
 class Credentials(BaseModel):
     email: str = Field(min_length=3, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
@@ -17,3 +17,9 @@ class ApplicationInput(BaseModel):
 class ApplicationOutput(ApplicationInput):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    @field_validator("interview_at", mode="before")
+    @classmethod
+    def restore_sqlite_timezone(cls, value):
+        if isinstance(value, datetime) and value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value
