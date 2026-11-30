@@ -9,9 +9,11 @@ os.environ["APP_SECRET"] = "test-only-secret-not-for-production-123"
 
 from app.db import Base, engine
 from app import models
+from app.rate_limit import _attempts
 
 @pytest.fixture(autouse=True)
 def isolated_database():
+    _attempts.clear()
     Base.metadata.create_all(engine)
     yield
     Base.metadata.drop_all(engine)
