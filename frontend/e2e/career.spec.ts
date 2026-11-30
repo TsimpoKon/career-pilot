@@ -1,0 +1,20 @@
+import {test,expect} from "@playwright/test";
+test("register, track an application, schedule interview and sign out",async({page})=>{
+ await page.goto("/");
+ await page.getByLabel("Email").fill("demo-"+Date.now()+"@example.com");
+ await page.getByLabel("Password").fill("Example-password-123");
+ await page.getByRole("button",{name:"Create account"}).click();
+ await expect(page.getByRole("heading",{name:"Application overview"})).toBeVisible();
+ await page.getByLabel("Company",{exact:true}).fill("Acme");
+ await page.getByLabel("Position",{exact:true}).fill("Frontend Developer");
+ await page.getByLabel("Interview date and time").fill("2099-01-01T10:00");
+ await page.getByRole("button",{name:"Save application"}).click();
+ await expect(page.getByRole("heading",{name:"Frontend Developer"})).toBeVisible();
+ await expect(page.getByText("Acme — Frontend Developer",{exact:false})).toBeVisible();
+ await page.getByRole("button",{name:"Kanban view"}).click();
+ await page.getByLabel("Move Frontend Developer").selectOption("Offer");
+ await expect(page.getByText("100% offer rate",{exact:false})).toBeVisible();
+ await page.screenshot({path:"test-results/dashboard.png",fullPage:true});
+ await page.getByRole("button",{name:"Sign out"}).click();
+ await expect(page.getByRole("button",{name:"Sign in"})).toBeVisible();
+});
