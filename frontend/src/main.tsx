@@ -1,6 +1,7 @@
 import React, {useEffect,useState} from "react";
 import {createRoot} from "react-dom/client";
 import "./style.css";
+import {offerRate,filterApplications} from "./analytics";
 type Status = "Applied"|"Interview"|"Offer"|"Rejected";
 type Draft = {company:string;position:string;status:Status;applied_on:string;notes:string;interview_at:string|null};
 type Item = Draft & {id:number};
@@ -22,11 +23,11 @@ function App(){
  useEffect(()=>{if(token)void run(refresh);},[token]);
  async function auth(register:boolean){await run(async()=>{const result=await api<{access_token:string}>("/auth/"+(register?"register":"login"),"POST",{email,password});setToken(result.access_token);setPassword("");});}
  function reset(){setEditing(null);setDraft(blank());}
- const visible=items.filter(i=>(filter==="All"||i.status===filter)&&(i.company+" "+i.position).toLowerCase().includes(query.toLowerCase()));
+ const visible=filterApplications(items,query,filter);
  return <main><header><div><small>YOUR CAREER WORKSPACE</small><h1>CareerPilot</h1></div>{token&&<button onClick={()=>{setToken("");setItems([]);reset();setError("");}}>Sign out</button>}</header>
  {error&&<p role="alert" className="error">{error}</p>}
  {!token?<section className="panel login"><h2>Start your next chapter</h2><form onSubmit={e=>{e.preventDefault();void auth(false);}}><label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" minLength={10} required value={password} onChange={e=>setPassword(e.target.value)}/></label><button disabled={busy}>Sign in</button><button type="button" disabled={busy} onClick={()=>void auth(true)}>Create account</button></form></section>:<>
- <section className="overview"><h2>Application overview</h2><p>{items.length} total applications · {items.length ? Math.round(items.filter(i=>i.status==="Offer").length/items.length*100):0}% offer rate</p></section><section className="stats">{statuses.map(s=><article key={s}><small>{s}</small><strong>{items.filter(i=>i.status===s).length}</strong></article>)}</section>
+ <section className="overview"><h2>Application overview</h2><p>{items.length} total applications · {offerRate(items)}% offer rate</p></section><section className="stats">{statuses.map(s=><article key={s}><small>{s}</small><strong>{items.filter(i=>i.status===s).length}</strong></article>)}</section>
  <section className="panel"><h2>Upcoming interviews</h2>{items.filter(i=>i.interview_at&&new Date(i.interview_at).getTime()>=Date.now()).sort((a,b)=>a.interview_at!.localeCompare(b.interview_at!)).map(i=><p key={i.id}>{i.company} — {i.position} · {new Date(i.interview_at!).toLocaleString()}</p>)}{!items.some(i=>i.interview_at&&new Date(i.interview_at).getTime()>=Date.now())&&<p>No upcoming interviews.</p>}</section><div className="view-switch"><button aria-pressed={!board} onClick={()=>setBoard(false)}>List view</button><button aria-pressed={board} onClick={()=>setBoard(true)}>Kanban view</button></div>{board&&<section className="kanban">{statuses.map(status=><div className="panel" key={status}><h2>{status}</h2>{items.filter(i=>i.status===status).map(i=><article className="board-card" key={i.id}><strong>{i.position}</strong><p>{i.company}</p><select aria-label={"Move "+i.position} disabled={busy} value={i.status} onChange={e=>{const next=e.target.value;void run(async()=>{await api("/applications/"+i.id,"PUT",{company:i.company,position:i.position,applied_on:i.applied_on,notes:i.notes,interview_at:i.interview_at,status:next});await refresh();});}}>{statuses.map(s=><option key={s}>{s}</option>)}</select></article>)}</div>)}</section>}<div className="workspace"><section className="panel"><h2>{editing===null?"New application":"Edit application"}</h2><form onSubmit={e=>{e.preventDefault();void run(async()=>{await api("/applications"+(editing===null?"":"/"+editing),editing===null?"POST":"PUT",draft);reset();await refresh();});}}>
  <label>Company<input required maxLength={150} value={draft.company} onChange={e=>setDraft({...draft,company:e.target.value})}/></label>
  <label>Position<input required maxLength={150} value={draft.position} onChange={e=>setDraft({...draft,position:e.target.value})}/></label>
