@@ -11,10 +11,11 @@ def test_application_lifecycle_and_isolation():
             return {"Authorization": "Bearer " + response.json()["access_token"]}
         a = register("a@example.com")
         b = register("b@example.com")
-        payload = {"company": "Example", "position": "Developer", "status": "Applied", "applied_on": "2026-01-01", "notes": ""}
+        payload = {"company": "Example", "position": "Developer", "status": "Applied", "applied_on": "2026-01-01", "notes": "", "interview_at": "2027-01-01T10:00:00Z"}
         response = client.post("/applications", json=payload, headers=a)
         assert response.status_code == 201
         item = response.json()
+        assert item["interview_at"].startswith("2027-01-01T10:00:00")
         path = "/applications/" + str(item["id"])
         assert client.get("/applications", headers=b).json() == []
         assert client.put(path, json=payload, headers=b).status_code == 404
