@@ -1,4 +1,6 @@
 from contextlib import asynccontextmanager
+from datetime import timezone
+from .security import secret
 from fastapi import FastAPI, Depends, HTTPException, Response
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy import select
@@ -11,7 +13,7 @@ from .security import hash_password, verify_password, issue_token, read_token
 
 @asynccontextmanager
 async def lifespan(app):
-    Base.metadata.create_all(engine)
+    secret()
     yield
 
 app = FastAPI(title="CareerPilot API", version="0.1.0", lifespan=lifespan)
@@ -54,7 +56,10 @@ def list_applications(user: User = Depends(current_user), db: Session = Depends(
 
 @app.post("/applications", response_model=ApplicationOutput, status_code=201)
 def create_application(data: ApplicationInput, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    item = Application(user_id=user.id, **data.model_dump())
+    values = data.model_dump()
+    if values['interview_at']:
+        values['interview_at'] = values['interview_at'].astimezone(timezone.utc)
+    item = Application(user_id=user.id, **values)
     db.add(item)
     db.commit()
     db.refresh(item)
@@ -70,7 +75,7 @@ def owned_item(item_id, user, db):
 def update_application(item_id: int, data: ApplicationInput, user: User = Depends(current_user), db: Session = Depends(get_db)):
     item = owned_item(item_id, user, db)
     for key, value in data.model_dump().items():
-        setattr(item, key, value)
+        setattr(item, key, value.astimezone(timezone.utc) if key == 'interview_at' and value else value)
     db.commit()
     db.refresh(item)
     return item
