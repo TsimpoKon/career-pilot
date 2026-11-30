@@ -1,12 +1,8 @@
-import os
-os.environ.setdefault("DATABASE_URL", "sqlite:///./test-careerpilot.db")
-os.environ.setdefault("APP_SECRET", "test-only-secret-not-for-production-123")
 from fastapi.testclient import TestClient
 from app.main import app
-from app.db import Base, engine
+
 
 def test_application_lifecycle_and_isolation():
-    Base.metadata.drop_all(engine)
     with TestClient(app) as client:
         assert client.get("/applications").status_code == 401
         def register(email):
