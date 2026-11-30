@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from datetime import timezone
 from .security import secret
+from .rate_limit import limit_auth
 from fastapi import FastAPI, Depends, HTTPException, Response
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy import select
@@ -32,7 +33,7 @@ def current_user(auth: HTTPAuthorizationCredentials = Depends(bearer), db: Sessi
 def health():
     return {"status": "ok"}
 
-@app.post("/auth/register", status_code=201)
+@app.post("/auth/register", status_code=201, dependencies=[Depends(limit_auth)])
 def register(data: Credentials, db: Session = Depends(get_db)):
     user = User(email=data.email.lower(), password=hash_password(data.password))
     db.add(user)
@@ -43,7 +44,7 @@ def register(data: Credentials, db: Session = Depends(get_db)):
         raise HTTPException(409, "Email already registered")
     return {"access_token": issue_token(user.id)}
 
-@app.post("/auth/login")
+@app.post("/auth/login", dependencies=[Depends(limit_auth)])
 def login(data: Credentials, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == data.email.lower()))
     if not user or not verify_password(data.password, user.password):
