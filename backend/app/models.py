@@ -1,6 +1,6 @@
-from sqlalchemy import String, ForeignKey, Text, Date
+from sqlalchemy import String, ForeignKey, Text, Date, DateTime
 from sqlalchemy.orm import Mapped, mapped_column
-from datetime import date
+from datetime import date, datetime
 from .db import Base
 
 class User(Base):
@@ -18,3 +18,4 @@ class Application(Base):
     status: Mapped[str] = mapped_column(String(20))
     applied_on: Mapped[date] = mapped_column(Date)
     notes: Mapped[str] = mapped_column(Text, default="")
+    interview_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
